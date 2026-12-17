@@ -27,7 +27,8 @@
     .about-text {
       max-width: 700px;
       margin: 0 auto 20px;
-      text-align: left;
+      text-align: justify;
+      hyphens: auto;
       font-family: "Public Sans", Arial, sans-serif;
       font-size: 1.15em;
       line-height: 1.7;
@@ -37,6 +38,10 @@
     }
     .about-text a {
       color: #7cc4ff;
+    }
+    @media (max-width: 600px) {
+      /* narrow column: justified text leaves gaps, so keep it left-aligned */
+      .about-text { text-align: left; }
     }
     .button {
       font-family: "Public Sans", Arial, sans-serif;
