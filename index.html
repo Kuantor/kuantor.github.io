@@ -3,26 +3,46 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Anton | Welcome</title>
+  <title>Anton Kuznietsov — Projects & Demos</title>
 
   <!-- 🔑 Open Graph tags for Telegram/WhatsApp/Discord previews -->
-  <meta property="og:title" content="Anton | Projects & Demos" />
+  <meta property="og:title" content="Anton Kuznietsov — Projects & Demos" />
   <meta property="og:description" content="Explore Anton’s demos, music covers, and creative projects hosted on GitHub Pages." />
   <meta property="og:image" content="https://kuantor.github.io/preview.jpg" />
   <meta property="og:url" content="https://kuantor.github.io/" />
   <meta property="og:type" content="website" />
 
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600&display=swap">
   <link rel="stylesheet" href="style.css">
   <style>
+    /* Tempus Sans stays on the big title and the footer signature; text and buttons use Public Sans */
+    h2, .intro, .button {
+      font-family: "Public Sans", Arial, sans-serif;
+    }
     h2 {
       margin: 10px 0;
       font-weight: 400;
       line-height: 1.6;
     }
+    .intro {
+      max-width: 30em;
+      margin: 0 auto 20px;
+      font-size: 1.15em;
+      line-height: 1.6;
+      text-wrap: balance;
+    }
+    .button {
+      max-width: 340px;
+      font-weight: 600;
+    }
     button.button {
       box-sizing: content-box;
-      width: 300px;
+      width: 340px;
       cursor: pointer;
+    }
+    @media (max-width: 600px) {
+      header h1 { font-size: 1.8em; }
+      button.button { box-sizing: border-box; width: 100%; }
     }
   </style>
 </head>
@@ -36,14 +56,14 @@
   <audio id="space-audio" src="space.mp3"></audio>
 
   <header>
-    <h1>Anton’s Projects & Demos</h1>
+    <h1>Anton Kuznietsov — Projects & Demos</h1>
   </header>
   <main>
-    <h2>
-      Welcome!<br>
+    <h2>Welcome!</h2>
+    <p class="intro">
       Hi, I’m Anton. I write Python, sing baritone, and love recording covers and editing the videos myself.
       Everything here started as “I wonder if I can build that.” Have fun exploring.
-    </h2>
+    </p>
     
     <a class="button" href="about.html">👤 About Me</a>
     <a class="button" href="https://kuantorflow.pythonanywhere.com/">🃏 KuantorFlow: English Flashcards</a>
