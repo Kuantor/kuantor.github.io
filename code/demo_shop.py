@@ -27,6 +27,9 @@ database, so its answers are fixed. /users-unfiltered leaks a password hash on
 purpose: compare it with /users, and do not copy it. The experiments below the shop
 send requests to it and print what comes back.
 
+One route from the talk is not here: POST /items. PUT /items/{item_id} takes the same
+model, so use that one.
+
 A saved run is beside this file, in demo_shop_output.txt. Your timings will
 differ; everything else should match.
 
