@@ -8,32 +8,41 @@ HOW TO RUN IT
 
   2. Run all eight experiments. It takes a few seconds and prints everything:
 
-         python fastapi_bench.py
+         python demo_shop.py
 
   3. Or start the demo app itself, the "Demo shop" with five routes:
 
-         python -m uvicorn fastapi_bench:app --port 8001
+         python -m uvicorn demo_shop:app --port 8001
 
      Open http://127.0.0.1:8001/docs and press "Try it out". Send an empty name and
-     a negative price to PUT /items/{item_id}: you will get the 422 from the talk.
+     a negative price to PUT /items/{item_id}: you will get a 422 with two errors.
+     The talk shows three. The third is letters instead of a number in the address;
+     the page will not send that, but experiment 3 does.
      Ctrl+C stops the server.
 
-The run the talk quotes is saved beside this file as fastapi_bench_output.txt.
-Your timings will differ a little; the pattern should not.
+HOW TO READ IT
+
+The shop comes first, about sixty lines: three models and five routes. It has no
+database, so its answers are fixed. /users-unfiltered leaks a password hash on
+purpose: compare it with /users, and do not copy it. The experiments below the shop
+send requests to it and print what comes back.
+
+A saved run is beside this file, in demo_shop_output.txt. Your timings will
+differ; everything else should match.
 
 Eight experiments:
   1. where FastAPI decides each parameter comes from (path, query, body)
-  2. lax and strict coercion: what Pydantic turns "3" and "yes" into
+  2. lax and strict coercion: what Pydantic makes of "3", 3.5, "yes" and dates
   3. the 422: what a bad request actually gets back
   4. response_model: the password hash that does not leak
   5. Depends: one dependency, two users of it, how many calls per request
-  6. constraints on a query parameter (le=100)
-  7. validation speed: hand-written checks against Pydantic, four ways
+  6. constraints on a query parameter (from 1 to 100)
+  7. validation speed: hand-written checks against Pydantic, five cases
   8. the generated OpenAPI document: paths, schemas, size
 
 Timings are medians of 8 runs.
 
-Measured with fastapi 0.142.2, pydantic 2.13.5, starlette 1.7.0, Python 3.14.
+The saved run: fastapi 0.169.1, pydantic 2.14.4, starlette 1.11.2, Python 3.14.
 """
 
 import json
@@ -45,8 +54,8 @@ from datetime import datetime
 from typing import Annotated
 
 # Starlette 1.x warns that TestClient's httpx backend is deprecated (it wants
-# httpx2). The experiments below still run on it; the warning is kept out of the
-# output so the saved run reads cleanly.
+# httpx2). The experiments below still run on it; the warning is hidden only to keep
+# the printout clean. In your own project, read such warnings instead of hiding them.
 warnings.filterwarnings("ignore", message=".*httpx.*")
 
 import fastapi
@@ -99,16 +108,17 @@ def list_items(limit: Annotated[int, Query(ge=1, le=100)] = 10):
 
 @app.post("/users", response_model=UserOut)
 def create_user(user: UserIn):
-    # What a careless handler returns: the stored row, hash and all.
+    # It returns the whole stored row, hash and all. response_model lets out only id and email.
     return {"id": 1, "email": user.email, "password_hash": "pbkdf2:sha256$600000$..."}
 
 
 @app.post("/users-unfiltered")
 def create_user_unfiltered(user: UserIn):
+    # The mistake, on purpose: no response_model, so the hash goes out.
     return {"id": 1, "email": user.email, "password_hash": "pbkdf2:sha256$600000$..."}
 
 
-CALLS = {"get_db": 0, "cleanup": 0}
+CALLS = {"get_db": 0, "cleanup": 0}      # counters for experiment 5
 
 
 def get_db():
@@ -235,6 +245,7 @@ def exp7_speed():
             "items": ["book", "pen", "lamp"], "note": None}
     raw = json.dumps(data).encode()
 
+    # Not an exact twin of Order: Pydantic also converts "42" to 42, and this does not.
     def by_hand(d):
         if not isinstance(d.get("id"), int):
             raise ValueError("id")
@@ -272,7 +283,7 @@ def exp8_openapi():
     print(f"  paths: {len(spec['paths'])}   schemas: {len(spec['components']['schemas'])}")
     print(f"  schemas: {', '.join(sorted(spec['components']['schemas']))}")
     print(f"  size: {len(text):,} characters, {text.count(chr(10)) + 1:,} lines")
-    print(f"  demo app source written by hand: 0 lines of it")
+    print("  lines of it written by hand: 0")
 
 
 if __name__ == "__main__":

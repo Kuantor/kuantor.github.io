@@ -1,5 +1,5 @@
-python 3.14.3 on win32; fastapi 0.142.2, pydantic 2.13.5, starlette 1.7.0
-run at 2026-10-03 23:51
+python 3.14.3 on win32; fastapi 0.169.1, pydantic 2.14.4, starlette 1.11.2
+run at 2026-12-28 18:15
 
 ========================================================================
 1. Where each parameter comes from (read from the generated OpenAPI)
@@ -62,11 +62,11 @@ run at 2026-10-03 23:51
 ========================================================================
 7. Validating one order, microseconds per call (medians of 8)
 ========================================================================
-  hand-written checks on a dict        1.97 us
-  Order.model_validate(dict)           3.02 us
-  json.loads + hand-written            7.38 us
-  json.loads + model_validate          8.96 us
-  Order.model_validate_json(bytes)     3.48 us
+  hand-written checks on a dict        1.12 us
+  Order.model_validate(dict)           1.89 us
+  json.loads + hand-written            5.05 us
+  json.loads + model_validate          6.40 us
+  Order.model_validate_json(bytes)     2.93 us
 
 ========================================================================
 8. The generated OpenAPI document for the demo app
@@ -75,4 +75,4 @@ run at 2026-10-03 23:51
   paths: 5   schemas: 5
   schemas: HTTPValidationError, ItemIn, UserIn, UserOut, ValidationError
   size: 7,502 characters, 323 lines
-  demo app source written by hand: 0 lines of it
+  lines of it written by hand: 0
