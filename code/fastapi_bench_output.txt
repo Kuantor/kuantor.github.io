@@ -1,0 +1,78 @@
+python 3.14.3 on win32; fastapi 0.142.2, pydantic 2.13.5, starlette 1.7.0
+run at 2026-10-03 23:51
+
+========================================================================
+1. Where each parameter comes from (read from the generated OpenAPI)
+========================================================================
+  item_id    in: path   required: True
+  notify     in: query  required: False
+  item       in: body   schema: ItemIn
+
+========================================================================
+2. Lax and strict coercion
+========================================================================
+  lax (the default):
+    n     '3'                      -> int 3
+    n     3.0                      -> int 3
+    n     3.5                      -> ERROR int_from_float
+    n     '3.5'                    -> ERROR int_parsing
+    n     'three'                  -> ERROR int_parsing
+    flag  'yes'                    -> bool True
+    flag  'true'                   -> bool True
+    flag  1                        -> bool True
+    flag  'maybe'                  -> ERROR bool_parsing
+    when  '2026-10-03T12:00:00'    -> datetime datetime.datetime(2026, 10, 3, 12, 0)
+    when  1790000000               -> datetime datetime.datetime(2026, 9, 21, 14, 13, 20, tzinfo=TzInfo(0))
+  strict:
+    n     '3'                      -> ERROR int_type
+    n     3                        -> int 3
+    n     3.0                      -> ERROR int_type
+
+========================================================================
+3. A bad request: PUT /items/abc with an empty name and a negative price
+========================================================================
+  status: 422
+  errors: 3
+    loc=['path', 'item_id']  type=int_parsing  msg='Input should be a valid integer, unable to parse string as an integer'
+    loc=['body', 'name']  type=string_too_short  msg='String should have at least 1 character'
+    loc=['body', 'price']  type=greater_than  msg='Input should be greater than 0'
+
+========================================================================
+4. response_model filters what leaves
+========================================================================
+  with response_model=UserOut: {'id': 1, 'email': 'anna@example.com'}
+  without it:                  {'id': 1, 'email': 'anna@example.com', 'password_hash': 'pbkdf2:sha256$600000$...'}
+
+========================================================================
+5. Depends: get_db used by the route AND by get_current_user
+========================================================================
+  3 requests -> get_db called 3 times, cleanup ran 3 times
+  both received the same object: True
+  with dependency_overrides[get_db]: real get_db called 0 times
+
+========================================================================
+6. Query(ge=1, le=100) on ?limit=
+========================================================================
+  /items             -> 200  {'limit': 10}
+  /items?limit=50    -> 200  {'limit': 50}
+  /items?limit=500   -> 422  less_than_equal
+  /items?limit=0     -> 422  greater_than_equal
+  /items?limit=ten   -> 422  int_parsing
+
+========================================================================
+7. Validating one order, microseconds per call (medians of 8)
+========================================================================
+  hand-written checks on a dict        1.97 us
+  Order.model_validate(dict)           3.02 us
+  json.loads + hand-written            7.38 us
+  json.loads + model_validate          8.96 us
+  Order.model_validate_json(bytes)     3.48 us
+
+========================================================================
+8. The generated OpenAPI document for the demo app
+========================================================================
+  openapi version: 3.1.0
+  paths: 5   schemas: 5
+  schemas: HTTPValidationError, ItemIn, UserIn, UserOut, ValidationError
+  size: 7,502 characters, 323 lines
+  demo app source written by hand: 0 lines of it
